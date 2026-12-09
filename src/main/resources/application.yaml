@@ -1,0 +1,38 @@
+spring:
+  application:
+    name: AgentScopePersonWorkstation
+  data:
+    redis:
+      #      host: 192.168.125.12
+      #      port: 6379
+      cluster:
+        nodes:  # 数组的 yml配置手段，连接的是集群
+          - 192.168.125.12:7001
+          - 192.168.125.12:7002
+          - 192.168.125.12:7003
+          - 192.168.125.12:7004
+          - 192.168.125.12:7005
+          - 192.168.125.12:7006
+      password: woniuxy
+      database: 0
+  datasource:
+    url: jdbc:mysql:///java126?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    password: 040428
+    username: root
+  jpa:
+    show-sql: true #显示sql
+    hibernate:
+      ddl-auto: update  # 会自动根据实体类更新数据库的表。
+  mail:
+    host: ${MAIL_HOST:smtp.qq.com}
+    username: ${MAIL_USER:1162241253@qq.com}
+    password: ${MAIL_PASSWORD:tyzbjxcugdedjajh}  # 用的环境变量，没有再这里存储
+    protocol: smtps
+    port: ${MAIL_PORT:465}
+woniu:
+  auth:
+    jwt:
+      secret: ${WONIU_JWT_SECRET:SKFLJASDJFLKASJLKDF}  #随机密钥
+      access-expire: 1800
+      refresh-expire: 3600  #刷新token未来的过期时间
