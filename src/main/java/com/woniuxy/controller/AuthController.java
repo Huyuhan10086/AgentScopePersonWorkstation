@@ -1,6 +1,7 @@
 package com.woniuxy.controller;
 
 import com.woniuxy.anno.PermCheck;
+import com.woniuxy.anno.ScoreCheck;
 import com.woniuxy.entity.dto.CaptchaDTO;
 import com.woniuxy.entity.dto.LoginDTO;
 import com.woniuxy.entity.dto.RegisterDTO;
@@ -38,5 +39,10 @@ public class AuthController {
     @PermCheck(name = "login::any")
     public R<AuthTokenVO> loginUser(@RequestBody LoginDTO loginDTO){
         return R.success(authService.login(loginDTO));
+    }
+    @ScoreCheck(score = 30)
+    @PostMapping("/score")
+    public R<String> scoreWork() {
+        return R.success("执行成功");
     }
 }
