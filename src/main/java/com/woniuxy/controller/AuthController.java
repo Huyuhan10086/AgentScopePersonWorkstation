@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-
+@RestController
 @RequestMapping("auth")
 @RequiredArgsConstructor //自动构造注入
 public class AuthController {

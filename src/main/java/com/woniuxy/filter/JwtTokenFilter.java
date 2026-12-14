@@ -19,6 +19,7 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
+
 @Component
 @RequiredArgsConstructor
 public class JwtTokenFilter extends OncePerRequestFilter {
@@ -28,7 +29,7 @@ public class JwtTokenFilter extends OncePerRequestFilter {
 
     /** 认证白名单：这些接口不需要登录 */
     private static final List<String> WHITELIST = List.of(
-            "/auth/login", "/auth/register", "/auth/captcha", "/auth/refresh", "/error", "/api/health"
+            "/auth/login", "/auth/register", "/auth/captcha", "/auth/refresh", "/error", "/api/health","/agent/chat"
     );
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {

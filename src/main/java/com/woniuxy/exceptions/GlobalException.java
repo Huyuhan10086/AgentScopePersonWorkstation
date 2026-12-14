@@ -8,6 +8,10 @@ import org.springframework.http.HttpStatus;
 public class GlobalException extends RuntimeException {
     private final Integer code;
     private final String message;
+    public GlobalException(String message) {
+        this(HttpStatus.BAD_REQUEST.value(), message);
+    }
+
     public GlobalException(Integer code,String message) {
         super(message);
         this.code = code;
