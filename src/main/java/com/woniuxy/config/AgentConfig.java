@@ -1,6 +1,11 @@
 package com.woniuxy.config;
 
+import com.woniuxy.utils.juhe.WeatherGet;
 import io.agentscope.core.ReActAgent;
+import io.agentscope.core.permission.PermissionBehavior;
+import io.agentscope.core.permission.PermissionContextState;
+import io.agentscope.core.permission.PermissionMode;
+import io.agentscope.core.permission.PermissionRule;
 import io.agentscope.core.state.AgentStateStore;
 import io.agentscope.core.tool.Toolkit;
 import io.agentscope.extensions.redis.state.RedisAgentStateStore;
@@ -11,13 +16,30 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
 
+import java.lang.reflect.Method;
+
 
 @Configuration
 public class AgentConfig {
 
     //最终需要的是ReActAgent 先写这个，缺什么再补
+    //最终需要的是ReActAgent 先写这个，缺什么再补
     @Bean
     public ReActAgent askAgent(AgentStateStore redisStateStore){
+//        Class<?> aClass = Class.forName("com.woniuxy.utils.juhe.WeatherGet");
+//        Object weatherGet = aClass.getDeclaredConstructor().newInstance();
+//        Method weather = aClass.getMethod("weather", String.class);
+//        weather.invoke(weatherGet, "成都");
+        WeatherGet weatherGet = new WeatherGet();
+        Toolkit toolkit = new Toolkit();
+        // 注册你的工具类
+        toolkit.registerTool(weatherGet); //注册工具
+        PermissionContextState permissionContextState = PermissionContextState.builder()
+                .mode(PermissionMode.ACCEPT_EDITS)
+            .addAskRule("getWeather", new PermissionRule(
+                "getWeather", "是否允许访问外部api",
+                PermissionBehavior.ASK, "userSettings"
+        )).build();
         return ReActAgent.builder()
                 .name("my_agent")
                 .sysPrompt("你是一个有帮助的助手。")
@@ -26,7 +48,8 @@ public class AgentConfig {
                 // / "deepseek:deepseek-v4-flash" / "gemini:gemini-2.0-flash" / "ollama:llama3" 即可。
                 .model("dashscope:qwen-plus")
                 .stateStore(redisStateStore)
-                .toolkit(new Toolkit())
+                .toolkit(toolkit)  //配置工具的配置
+                .permissionContext(permissionContextState)
                 .build();
     }
 
