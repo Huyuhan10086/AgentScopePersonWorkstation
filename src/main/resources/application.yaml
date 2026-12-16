@@ -35,4 +35,4 @@ woniu:
     jwt:
       secret: ${WONIU_JWT_SECRET:SKFLJASDJFLKASJLKDF}  #随机密钥
       access-expire: 1800
-      refresh-expire: 3600  #刷新token未来的过期时间
+      refresh-expire: 604800  # refreshToken 有效期为 7 天，单位为秒
