@@ -4,6 +4,7 @@ import com.woniuxy.tools.ChooseQuestionTool;
 import com.woniuxy.utils.juhe.WeatherGet;
 import io.agentscope.core.ReActAgent;
 import io.agentscope.core.permission.*;
+import io.agentscope.core.skill.repository.FileSystemSkillRepository;
 import io.agentscope.core.state.AgentStateStore;
 import io.agentscope.core.tool.Toolkit;
 import io.agentscope.extensions.redis.state.RedisAgentStateStore;
@@ -16,6 +17,10 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.connection.RedisConnection;
 import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
+import redis.clients.jedis.json.Path;
+
+import java.nio.file.Paths;
+import java.util.List;
 
 
 @Configuration
@@ -37,20 +42,20 @@ public class AgentConfig {
                 )) //不需要去记忆
 //                        .addAllowRule()
 //                        .addDenyRule()
-//                .addWorkingDirectory("root",
-//                        new AdditionalWorkingDirectory(
-//                                "D:\\Desktop\\125期\\AgentScopePersonWorkstation\\workspace",
-//                                "userSettings"
-//                        )) //工作空间:
+                .addWorkingDirectory("root",
+                        new AdditionalWorkingDirectory(
+                                "D:\\java125\\java125-master\\java125-master\\后端代码\\AgentScopePersonWorkstation\\src\\main\\resources",
+                                "userSettings"
+                        )) //工作空间:
                 .build();
         return ReActAgent.builder()
                 .name("my_agent")
                 .sysPrompt("""
-                        当学生要求先挑题再练习时，只调用一次 chooseQuestions，传入面试题目等待选择 userChoise。
+                        当学生要求先挑题再练习时，只调用一次 chooseQuestion工具，传入面试题目等待选择 userChoise 题目id。
                         等工具返回后，只根据学生选中的题目追问，每题一次，标明原题编号。
                         每道追问增加一个具体场景或限制条件，不要照抄原题，也不要给答案。
                         如果结果是空数组，回复“已取消本轮选题”，结束本轮。
-                        收到选题结果后不要再次调用 chooseQuestions。
+                        收到选题结果后不要再次调用 chooseQuestion。
                         查询天气时调用 getWeather。
                         """)
                 // 由 ModelRegistry 解析；自动读取 DASHSCOPE_API_KEY
@@ -60,6 +65,9 @@ public class AgentConfig {
                 .stateStore(redisStateStore)
                 .toolkit(toolkit)  //配置工具的配置
                 .permissionContext(permissionContextState)
+                //下面的skill，给的是父目录skills，skills/interview-score/SKILL.md
+                // 第二个参数writeable，false 表示agent不能自动修改skill,true，ai可以自行升级修改skill
+                .skillRepositories(List.of(new FileSystemSkillRepository(Paths.get("D:\\java125\\java125-master\\java125-master\\后端代码\\AgentScopePersonWorkstation\\src\\main\\resources\\interview-scoring-evaluation"),false)))
                 .build();
     }
 
